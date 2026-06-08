@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bio-Roxion — Smart Health Detection Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0B1E3E;
+  --navy-light: #122850;
+  --navy-dark: #071429;
+  --cyan: #00D4FF;
+  --cyan-light: #80EAFF;
+  --cyan-pale: #E0F9FF;
+  --teal: #00A8C8;
+  --cream: #F7F9FC;
+  --cream-dark: #EDF1F7;
+  --charcoal: #1A1F2E;
+  --charcoal-mid: #3D4561;
+  --gray: #6B7494;
+  --gray-light: #DDE3EF;
+  --white: #ffffff;
+  --danger: #FF4560;
+  --warning: #FFB020;
+  --success: #00C896;
+  --purple: #7B5EA7;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --radius-lg: 22px;
+  --shadow: 0 4px 24px rgba(11,30,62,0.10);
+  --shadow-md: 0 8px 32px rgba(11,30,62,0.15);
+  --shadow-lg: 0 16px 48px rgba(11,30,62,0.20);
+  --font-head: 'Outfit', sans-serif;
+  --font-body: 'Outfit', sans-serif;
+  --font-serif: 'Lora', serif;
+  --transition: 0.22s cubic-bezier(.4,0,.2,1);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: var(--font-body); background: var(--cream); color: var(--charcoal); line-height: 1.6; font-size: 15px; overflow-x: hidden; }
+
+/* UTILITY */
+.hidden { display: none !important; }
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 11px 22px; border-radius: var(--radius-sm);
+  font-family: var(--font-body); font-size: 14px; font-weight: 600;
+  cursor: pointer; border: none; transition: all var(--transition);
+  text-decoration: none; white-space: nowrap;
+}
+.btn-primary { background: var(--navy); color: var(--white); }
+.btn-primary:hover { background: var(--navy-light); transform: translateY(-1px); box-shadow: var(--shadow); }
+.btn-cyan { background: var(--cyan); color: var(--navy); }
+.btn-cyan:hover { background: var(--cyan-light); transform: translateY(-1px); }
+.btn-outline { background: transparent; color: var(--navy); border: 1.5px solid var(--navy); }
+.btn-outline:hover { background: var(--navy); color: var(--white); }
+.btn-danger { background: var(--danger); color: white; }
+.btn-danger:hover { filter: brightness(1.1); transform: translateY(-1px); }
+.btn-sm { padding: 7px 14px; font-size: 12px; }
+.btn-lg { padding: 15px 32px; font-size: 16px; border-radius: var(--radius); }
+.tag { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.tag-blue { background: #dbeafe; color: #1e40af; }
+.tag-cyan { background: var(--cyan-pale); color: #0369a1; }
+.tag-orange { background: #fef3c7; color: #92400e; }
+.tag-red { background: #fee2e2; color: #991b1b; }
+.tag-green { background: #dcfce7; color: #166534; }
+.tag-purple { background: #ede9fe; color: #5b21b6; }
+.card {
+  background: var(--white); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 20px;
+  transition: box-shadow var(--transition), transform var(--transition);
+}
+.card:hover { box-shadow: var(--shadow-md); }
+.section-title { font-family: var(--font-head); font-size: 22px; font-weight: 700; color: var(--charcoal); margin-bottom: 4px; }
+.section-sub { color: var(--gray); font-size: 14px; }
+.divider { height: 1px; background: var(--gray-light); margin: 20px 0; }
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+.badge-navy { background: var(--navy); color: var(--white); }
+.badge-cyan { background: var(--cyan); color: var(--navy); }
+.badge-success { background: #dcfce7; color: #166534; }
+.badge-danger { background: #fee2e2; color: #991b1b; }
+.badge-warning { background: #fef3c7; color: #92400e; }
+.avatar {
+  width: 40px; height: 40px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 14px; flex-shrink: 0;
+}
+.avatar-navy { background: linear-gradient(135deg, var(--navy), var(--navy-light)); color: var(--white); }
+.avatar-cyan { background: var(--cyan); color: var(--navy); }
+
+/* SCREENS */
+.screen { display: none; min-height: 100vh; }
+.screen.active { display: block; }
+
+/* ===== NAVBAR ===== */
+.navbar {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(247,249,252,0.96); backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(11,30,62,0.08);
+  padding: 0 24px; height: 64px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.navbar .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; flex-shrink: 0; cursor: pointer; }
+.logo-icon {
+  width: 38px; height: 38px;
+  background: linear-gradient(135deg, var(--navy), var(--teal));
+  border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+}
+.logo-text { font-family: var(--font-head); font-size: 20px; font-weight: 800; color: var(--navy); }
+.logo-text span { color: var(--teal); }
+.nav-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.nav-icon-btn {
+  width: 38px; height: 38px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  background: var(--cream-dark); border: none; cursor: pointer;
+  font-size: 17px; color: var(--charcoal-mid); position: relative;
+  transition: all var(--transition);
+}
+.nav-icon-btn:hover { background: var(--cyan-pale); color: var(--navy); }
+.notif-badge {
+  position: absolute; top: -4px; right: -4px;
+  width: 18px; height: 18px; background: var(--danger);
+  border-radius: 50%; font-size: 10px; font-weight: 700; color: white;
+  display: flex; align-items: center; justify-content: center;
+  border: 2px solid var(--cream);
+}
+
+/* ===== LANDING ===== */
+#landing { background: var(--cream); }
+.hero {
+  padding: 60px 24px 40px;
+  max-width: 1100px; margin: 0 auto;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center;
+}
+.hero-eyebrow { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+.hero-dot { width: 8px; height: 8px; background: var(--cyan); border-radius: 50%; animation: pulse 2s infinite; }
+.hero-eye-text { font-size: 13px; font-weight: 600; color: var(--teal); letter-spacing: 0.06em; text-transform: uppercase; }
+.hero h1 { font-family: var(--font-head); font-size: clamp(30px, 4.5vw, 50px); font-weight: 800; line-height: 1.15; color: var(--charcoal); margin-bottom: 18px; }
+.hero h1 .accent { color: var(--navy); position: relative; }
+.hero h1 .accent::after { content: ''; position: absolute; bottom: 2px; left: 0; right: 0; height: 5px; background: var(--cyan); border-radius: 2px; z-index: -1; opacity: 0.5; }
+.hero p { color: var(--gray); font-size: 16px; line-height: 1.7; margin-bottom: 28px; max-width: 440px; }
+.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.hero-stats { display: flex; gap: 28px; margin-top: 32px; }
+.hero-stat .num { font-family: var(--font-head); font-size: 24px; font-weight: 800; color: var(--navy); }
+.hero-stat .lbl { font-size: 12px; color: var(--gray); font-weight: 500; }
+.hero-visual {
+  background: linear-gradient(145deg, var(--navy-dark) 0%, var(--navy) 60%, #1a3a6e 100%);
+  border-radius: var(--radius-lg); padding: 32px; position: relative; overflow: hidden;
+  min-height: 380px; display: flex; flex-direction: column; justify-content: flex-end;
+}
+.hero-visual::before {
+  content: ''; position: absolute; top: -40px; right: -40px;
+  width: 250px; height: 250px; background: radial-gradient(circle, rgba(0,212,255,0.18) 0%, transparent 70%);
+  border-radius: 50%;
+}
+.hero-visual::after {
+  content: ''; position: absolute; bottom: -20px; left: -20px;
+  width: 180px; height: 180px; background: radial-gradient(circle, rgba(0,200,150,0.12) 0%, transparent 70%);
+  border-radius: 50%;
+}
+.hero-vis-title { font-family: var(--font-head); font-size: 24px; font-weight: 800; color: white; margin-bottom: 6px; }
+.hero-vis-sub { color: rgba(255,255,255,0.6); font-size: 13px; margin-bottom: 20px; }
+.iot-mini-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.iot-mini {
+  background: rgba(255,255,255,0.08); backdrop-filter: blur(10px);
+  border-radius: var(--radius-sm); padding: 12px; text-align: center;
+  border: 1px solid rgba(255,255,255,0.12);
+}
+.iot-mini .icon { font-size: 20px; margin-bottom: 4px; }
+.iot-mini .val { font-family: var(--font-head); font-size: 16px; font-weight: 700; color: var(--cyan); }
+.iot-mini .lbl { font-size: 10px; color: rgba(255,255,255,0.5); }
+.hero-floating-card {
+  position: absolute; top: 24px; right: 24px;
+  background: rgba(255,255,255,0.95); border-radius: var(--radius);
+  padding: 12px 16px; box-shadow: var(--shadow-md);
+  display: flex; align-items: center; gap: 10px;
+}
+.hfc-dot { width: 10px; height: 10px; background: var(--success); border-radius: 50%; animation: pulse 2s infinite; }
+.hfc-text { font-size: 12px; font-weight: 600; color: var(--charcoal); }
+.hfc-sub { font-size: 10px; color: var(--gray); }
+.hero-bg-icon { font-size: 90px; position: absolute; top: 45%; left: 50%; transform: translate(-50%,-65%); opacity: 0.07; }
+
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.7;transform:scale(1.2)} }
+
+/* Features */
+.features-strip { padding: 40px 24px; max-width: 1100px; margin: 0 auto; }
+.features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.feature-card {
+  background: var(--white); border-radius: var(--radius); padding: 22px;
+  box-shadow: var(--shadow); border: 1.5px solid transparent;
+  transition: all var(--transition); cursor: pointer;
+}
+.feature-card:hover { border-color: var(--cyan); transform: translateY(-3px); box-shadow: var(--shadow-md); }
+.feat-icon { width: 46px; height: 46px; border-radius: 12px; background: var(--cyan-pale); display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 12px; }
+.feat-title { font-family: var(--font-head); font-size: 16px; font-weight: 700; margin-bottom: 4px; color: var(--charcoal); }
+.feat-desc { font-size: 13px; color: var(--gray); line-height: 1.5; }
+
+/* CTA Strip */
+.cta-strip { background: linear-gradient(135deg, var(--navy-dark), var(--navy)); padding: 52px 40px; text-align: center; border-radius: var(--radius-lg); margin: 0 24px 60px; }
+.cta-strip h2 { font-family: var(--font-head); font-size: 32px; font-weight: 800; color: white; margin-bottom: 10px; }
+.cta-strip p { color: rgba(255,255,255,0.65); margin-bottom: 24px; font-size: 16px; }
+.cta-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+/* ===== AUTH MODAL ===== */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(11,30,62,0.6); backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.modal {
+  background: var(--white); border-radius: var(--radius-lg);
+  width: 100%; max-width: 500px; box-shadow: var(--shadow-lg);
+  overflow: hidden; animation: slideUp 0.3s cubic-bezier(.4,0,.2,1);
+  max-height: 90vh; overflow-y: auto;
+}
+@keyframes slideUp { from { opacity:0; transform:translateY(24px) } to { opacity:1; transform:translateY(0) } }
+.modal-header {
+  background: linear-gradient(135deg, var(--navy-dark), var(--navy));
+  padding: 28px 32px 24px; position: relative;
+}
+.modal-close {
+  position: absolute; top: 16px; right: 16px;
+  width: 32px; height: 32px; background: rgba(255,255,255,0.15);
+  border: none; border-radius: 50%; cursor: pointer;
+  color: white; font-size: 16px; display: flex; align-items: center; justify-content: center;
+  transition: background var(--transition);
+}
+.modal-close:hover { background: rgba(255,255,255,0.28); }
+.modal-logo { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.modal-logo-icon { width: 30px; height: 30px; background: var(--cyan); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+.modal-logo-text { font-family: var(--font-head); font-size: 18px; font-weight: 800; color: white; }
+.modal-title { font-family: var(--font-head); font-size: 24px; font-weight: 800; color: white; margin-bottom: 4px; }
+.modal-sub { color: rgba(255,255,255,0.6); font-size: 14px; }
+.modal-body { padding: 28px 32px; }
+.auth-toggle { display: flex; gap: 0; background: var(--cream-dark); border-radius: var(--radius-sm); padding: 3px; margin-bottom: 24px; }
+.auth-tab {
+  flex: 1; padding: 9px; text-align: center; border-radius: 7px;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: all var(--transition); color: var(--gray);
+}
+.auth-tab.active { background: var(--white); color: var(--navy); box-shadow: 0 1px 6px rgba(0,0,0,0.1); }
+.form-group { margin-bottom: 16px; }
+.form-label { font-size: 13px; font-weight: 600; color: var(--charcoal-mid); margin-bottom: 6px; display: block; }
+.form-input {
+  width: 100%; padding: 11px 14px; border: 1.5px solid var(--gray-light);
+  border-radius: var(--radius-sm); font-family: var(--font-body); font-size: 14px;
+  color: var(--charcoal); background: var(--cream); outline: none;
+  transition: all var(--transition);
+}
+.form-input:focus { border-color: var(--teal); background: var(--white); box-shadow: 0 0 0 3px rgba(0,168,200,0.1); }
+.form-row { display: flex; gap: 12px; }
+.form-row .form-group { flex: 1; }
+.auth-submit {
+  width: 100%; padding: 13px; background: var(--navy); color: white;
+  border: none; border-radius: var(--radius-sm); font-family: var(--font-body);
+  font-size: 15px; font-weight: 600; cursor: pointer; transition: all var(--transition); margin-top: 4px;
+}
+.auth-submit:hover { background: var(--navy-light); transform: translateY(-1px); box-shadow: var(--shadow); }
+.google-btn {
+  width: 100%; padding: 11px; background: white; border: 1.5px solid var(--gray-light);
+  border-radius: var(--radius-sm); font-family: var(--font-body); font-size: 14px; font-weight: 600;
+  cursor: pointer; transition: all var(--transition); display: flex; align-items: center; justify-content: center; gap: 10px;
+  color: var(--charcoal); margin-bottom: 16px;
+}
+.google-btn:hover { border-color: var(--teal); background: var(--cream); }
+.divider-or { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.divider-or span { font-size: 12px; color: var(--gray); font-weight: 500; }
+.divider-or::before, .divider-or::after { content: ''; flex: 1; height: 1px; background: var(--gray-light); }
+
+/* ===== DASHBOARD ===== */
+.dashboard-layout { display: flex; flex-direction: column; min-height: calc(100vh - 64px); }
+.dashboard-header {
+  background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 100%);
+  padding: 24px 24px 20px; color: white;
+}
+.dh-greeting { font-size: 14px; color: rgba(255,255,255,0.6); margin-bottom: 4px; }
+.dh-name { font-family: var(--font-head); font-size: 24px; font-weight: 800; color: white; }
+.dh-meta { font-size: 13px; color: rgba(255,255,255,0.55); margin-top: 3px; }
+.dh-profile-row { display: flex; align-items: center; gap: 16px; justify-content: space-between; }
+.dh-avatar { width: 54px; height: 54px; border-radius: 50%; background: var(--cyan); color: var(--navy); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; border: 3px solid rgba(255,255,255,0.3); }
+.dh-stats { display: flex; gap: 24px; margin-top: 16px; }
+.dh-stat { text-align: center; }
+.dh-stat .n { font-family: var(--font-head); font-size: 22px; font-weight: 800; color: var(--cyan); }
+.dh-stat .l { font-size: 11px; color: rgba(255,255,255,0.55); }
+.dashboard-body { flex: 1; background: var(--cream); padding: 20px 24px; }
+.dash-tabs { display: flex; gap: 4px; background: var(--cream-dark); border-radius: var(--radius-sm); padding: 4px; margin-bottom: 20px; overflow-x: auto; }
+.dash-tab {
+  padding: 9px 16px; border-radius: 7px; font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all var(--transition); color: var(--gray); white-space: nowrap;
+  border: none; background: transparent; font-family: var(--font-body);
+}
+.dash-tab.active { background: var(--white); color: var(--navy); box-shadow: 0 1px 6px rgba(0,0,0,0.1); }
+.dash-panel { display: none; }
+.dash-panel.active { display: block; }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.stat-card { background: var(--white); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
+.stat-card .sc-icon { width: 42px; height: 42px; border-radius: 10px; background: var(--cyan-pale); display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 10px; }
+.stat-card .sc-val { font-family: var(--font-head); font-size: 26px; font-weight: 800; color: var(--navy); }
+.stat-card .sc-lbl { font-size: 12px; color: var(--gray); }
+
+/* Symptoms panel */
+.symptom-input-area { background: var(--white); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); margin-bottom: 16px; }
+.symptom-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; min-height: 40px; }
+.symptom-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--navy); color: white; padding: 6px 12px; border-radius: 20px;
+  font-size: 13px; font-weight: 600; animation: fadeIn 0.2s;
+}
+.symptom-chip button { background: none; border: none; color: rgba(255,255,255,0.7); cursor: pointer; font-size: 14px; padding: 0; line-height: 1; }
+.symptom-chip button:hover { color: white; }
+.add-symptom-row { display: flex; gap: 10px; }
+.add-symptom-row .form-input { flex: 1; }
+.symptom-suggestions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.symp-sugg {
+  background: var(--cream-dark); color: var(--charcoal-mid); padding: 5px 12px;
+  border-radius: 20px; font-size: 12px; font-weight: 500; cursor: pointer;
+  border: 1px solid var(--gray-light); transition: all var(--transition);
+}
+.symp-sugg:hover { background: var(--cyan-pale); border-color: var(--cyan); color: var(--navy); }
+.analyze-btn {
+  width: 100%; padding: 14px; background: linear-gradient(135deg, var(--navy), var(--teal));
+  color: white; border: none; border-radius: var(--radius-sm); font-family: var(--font-body);
+  font-size: 15px; font-weight: 700; cursor: pointer; transition: all var(--transition); margin-top: 12px;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+.analyze-btn:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: var(--shadow); }
+.analysis-result { background: var(--white); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); margin-top: 16px; border-left: 4px solid var(--teal); }
+.analysis-loading { text-align: center; padding: 30px; }
+.loading-spinner { width: 40px; height: 40px; border: 3px solid var(--gray-light); border-top-color: var(--teal); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 12px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.disease-card { border-radius: var(--radius-sm); border: 1px solid var(--gray-light); padding: 14px; margin-bottom: 10px; }
+.disease-name { font-family: var(--font-head); font-size: 16px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+.disease-prob { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.prob-bar { flex: 1; height: 6px; background: var(--gray-light); border-radius: 3px; overflow: hidden; }
+.prob-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--teal), var(--cyan)); }
+.prob-text { font-size: 12px; font-weight: 600; color: var(--teal); }
+.test-suggestions { background: var(--cream); border-radius: var(--radius-sm); padding: 12px; margin-top: 10px; }
+.test-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--gray-light); }
+.test-item:last-child { border-bottom: none; }
+.test-icon { font-size: 20px; }
+.test-name { font-size: 14px; font-weight: 600; color: var(--charcoal); }
+.test-type { font-size: 12px; color: var(--gray); }
+
+/* IoT Kit Panel */
+.kit-flow { display: flex; flex-direction: column; gap: 16px; }
+.kit-step {
+  background: var(--white); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
+  display: flex; align-items: flex-start; gap: 16px;
+}
+.kit-step-num {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--navy), var(--teal));
+  color: white; font-weight: 800; font-size: 15px;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.kit-step-content .ks-title { font-family: var(--font-head); font-size: 16px; font-weight: 700; color: var(--charcoal); margin-bottom: 4px; }
+.kit-step-content .ks-desc { font-size: 13px; color: var(--gray); }
+.biomarker-selector { display: flex; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+.bio-option {
+  flex: 1; min-width: 90px; border: 2px solid var(--gray-light); border-radius: var(--radius);
+  padding: 14px; text-align: center; cursor: pointer; transition: all var(--transition);
+}
+.bio-option:hover { border-color: var(--teal); }
+.bio-option.selected { border-color: var(--navy); background: var(--cyan-pale); }
+.bio-option .bio-icon { font-size: 28px; margin-bottom: 6px; }
+.bio-option .bio-name { font-size: 13px; font-weight: 600; color: var(--charcoal); }
+.bio-option .bio-desc { font-size: 11px; color: var(--gray); }
+.iot-status-card {
+  background: linear-gradient(135deg, var(--navy-dark), var(--navy));
+  border-radius: var(--radius); padding: 20px; color: white;
+  display: flex; align-items: center; gap: 16px;
+}
+.iot-pulse { width: 16px; height: 16px; background: var(--success); border-radius: 50%; animation: pulse 1.5s infinite; flex-shrink: 0; }
+.iot-text .it-title { font-weight: 700; font-size: 15px; }
+.iot-text .it-sub { font-size: 12px; color: rgba(255,255,255,0.6); }
+
+/* Results Panel */
+.result-severity { display: flex; align-items: center; gap: 12px; padding: 16px; border-radius: var(--radius-sm); margin-bottom: 16px; }
+.result-severity.normal { background: #dcfce7; border: 1px solid #86efac; }
+.result-severity.minor { background: #fef3c7; border: 1px solid #fcd34d; }
+.result-severity.major { background: #fee2e2; border: 1px solid #fca5a5; }
+.rs-icon { font-size: 32px; }
+.rs-title { font-family: var(--font-head); font-size: 18px; font-weight: 800; }
+.rs-sub { font-size: 13px; opacity: 0.8; }
+.normal .rs-title { color: #166534; }
+.minor .rs-title { color: #92400e; }
+.major .rs-title { color: #991b1b; }
+.recommendation-list { margin-top: 14px; }
+.rec-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px; background: var(--white); border-radius: var(--radius-sm); margin-bottom: 8px; box-shadow: var(--shadow); }
+.rec-icon { font-size: 22px; flex-shrink: 0; }
+.rec-title { font-size: 14px; font-weight: 600; color: var(--charcoal); margin-bottom: 2px; }
+.rec-desc { font-size: 13px; color: var(--gray); }
+
+/* Emergency Panel */
+.emergency-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+.emergency-card {
+  background: var(--white); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
+  text-align: center; cursor: pointer; transition: all var(--transition); border: 2px solid transparent;
+}
+.emergency-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--cyan); }
+.emergency-card.emer-danger { border-color: var(--danger); background: #fff5f5; }
+.emer-icon { font-size: 36px; margin-bottom: 10px; }
+.emer-title { font-family: var(--font-head); font-size: 15px; font-weight: 700; color: var(--charcoal); margin-bottom: 4px; }
+.emer-status { font-size: 12px; color: var(--success); font-weight: 600; }
+.nearby-list { margin-top: 20px; }
+.nearby-item { display: flex; align-items: center; gap: 14px; background: var(--white); border-radius: var(--radius-sm); padding: 14px; margin-bottom: 10px; box-shadow: var(--shadow); }
+.ni-icon { font-size: 28px; flex-shrink: 0; }
+.ni-name { font-size: 14px; font-weight: 600; color: var(--charcoal); }
+.ni-dist { font-size: 12px; color: var(--gray); }
+.ni-btn { margin-left: auto; }
+
+/* Profile Panel */
+.profile-card { background: linear-gradient(135deg, var(--navy-dark), var(--navy)); border-radius: var(--radius); padding: 24px; color: white; margin-bottom: 20px; display: flex; align-items: center; gap: 20px; }
+.profile-avatar { width: 72px; height: 72px; border-radius: 50%; background: var(--cyan); color: var(--navy); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 26px; border: 3px solid rgba(255,255,255,0.3); }
+.profile-name { font-family: var(--font-head); font-size: 22px; font-weight: 800; }
+.profile-id { font-size: 13px; color: rgba(255,255,255,0.6); }
+.profile-edit { background: rgba(255,255,255,0.15); border: none; color: white; padding: 8px 16px; border-radius: var(--radius-sm); cursor: pointer; font-family: var(--font-body); font-size: 13px; font-weight: 600; transition: all var(--transition); }
+.profile-edit:hover { background: rgba(255,255,255,0.25); }
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.info-item { background: var(--white); border-radius: var(--radius-sm); padding: 14px; box-shadow: var(--shadow); }
+.info-label { font-size: 11px; color: var(--gray); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+.info-value { font-size: 15px; font-weight: 600; color: var(--charcoal); }
+.health-timeline { background: var(--white); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); margin-top: 20px; }
+.timeline-item2 { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--gray-light); }
+.timeline-item2:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+.t2-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+.t2-title { font-size: 14px; font-weight: 600; color: var(--charcoal); margin-bottom: 2px; }
+.t2-date { font-size: 12px; color: var(--gray); }
+
+/* ===== CHAT ===== */
+.chat-fab {
+  position: fixed; bottom: 24px; right: 24px; z-index: 150;
+  width: 58px; height: 58px;
+  background: linear-gradient(135deg, var(--navy), var(--teal));
+  border-radius: 50%; box-shadow: var(--shadow-lg);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; border: none; font-size: 24px;
+  transition: all var(--transition);
+}
+.chat-fab:hover { transform: scale(1.08); }
+.chat-badge { position: absolute; top: -4px; right: -4px; width: 20px; height: 20px; background: var(--cyan); border-radius: 50%; font-size: 9px; font-weight: 700; color: var(--navy); display: flex; align-items: center; justify-content: center; border: 2px solid var(--cream); }
+.chat-window {
+  position: fixed; bottom: 94px; right: 24px; z-index: 150;
+  width: 350px; max-height: 520px;
+  background: var(--white); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg); overflow: hidden;
+  display: flex; flex-direction: column;
+  animation: slideUp 0.25s cubic-bezier(.4,0,.2,1);
+}
+.chat-header { background: linear-gradient(135deg, var(--navy-dark), var(--navy)); padding: 14px 16px; display: flex; align-items: center; gap: 10px; }
+.chat-bot-av { width: 36px; height: 36px; background: var(--cyan); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+.ch-name { font-family: var(--font-head); font-size: 15px; font-weight: 700; color: white; }
+.ch-status { font-size: 11px; color: rgba(255,255,255,0.6); display: flex; align-items: center; gap: 5px; }
+.chat-close-btn { margin-left: auto; background: rgba(255,255,255,0.15); border: none; border-radius: 50%; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: white; font-size: 14px; transition: background var(--transition); }
+.chat-close-btn:hover { background: rgba(255,255,255,0.25); }
+.chat-messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; background: var(--cream); }
+.chat-messages::-webkit-scrollbar { width: 4px; }
+.chat-messages::-webkit-scrollbar-thumb { background: var(--gray-light); border-radius: 2px; }
+.msg { max-width: 82%; }
+.msg-bot { align-self: flex-start; }
+.msg-user { align-self: flex-end; }
+.msg-bubble { padding: 10px 14px; border-radius: 14px; font-size: 13px; line-height: 1.55; }
+.msg-bot .msg-bubble { background: var(--white); color: var(--charcoal); border-radius: 4px 14px 14px 14px; box-shadow: var(--shadow); }
+.msg-user .msg-bubble { background: linear-gradient(135deg, var(--navy), var(--teal)); color: white; border-radius: 14px 14px 4px 14px; }
+.msg-time { font-size: 10px; color: var(--gray); margin-top: 3px; padding: 0 4px; }
+.msg-user .msg-time { text-align: right; }
+.chat-suggestions { padding: 8px 16px; display: flex; gap: 6px; overflow-x: auto; background: var(--cream); }
+.chat-suggestions::-webkit-scrollbar { display: none; }
+.chat-chip {
+  padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;
+  background: var(--white); color: var(--navy); border: 1.5px solid var(--gray-light);
+  cursor: pointer; white-space: nowrap; transition: all var(--transition);
+}
+.chat-chip:hover { border-color: var(--cyan); background: var(--cyan-pale); }
+.chat-input-row { display: flex; gap: 8px; padding: 12px 14px; background: var(--white); border-top: 1px solid var(--gray-light); }
+.chat-input-row input {
+  flex: 1; border: 1.5px solid var(--gray-light); border-radius: 20px;
+  padding: 9px 14px; font-family: var(--font-body); font-size: 13px; outline: none;
+  transition: border-color var(--transition);
+}
+.chat-input-row input:focus { border-color: var(--teal); }
+.chat-send-btn {
+  width: 36px; height: 36px; background: linear-gradient(135deg, var(--navy), var(--teal));
+  border: none; border-radius: 50%; color: white; font-size: 16px;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: all var(--transition);
+}
+.chat-send-btn:hover { transform: scale(1.08); }
+.typing-indicator { display: flex; gap: 4px; padding: 10px 14px; }
+.typing-dot { width: 8px; height: 8px; background: var(--gray); border-radius: 50%; animation: typingBounce 1.2s infinite; }
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typingBounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
+  background: var(--charcoal); color: white;
+  padding: 12px 22px; border-radius: var(--radius);
+  font-size: 14px; font-weight: 500; z-index: 300;
+  box-shadow: var(--shadow-lg); animation: slideUp 0.3s;
+  display: flex; align-items: center; gap: 8px; white-space: nowrap;
+}
+
+@keyframes fadeIn { from { opacity:0; transform:scale(0.8) } to { opacity:1; transform:scale(1) } }
+
+/* Profile setup steps */
+.setup-steps { display: flex; gap: 6px; margin-bottom: 28px; }
+.setup-step {
+  flex: 1; height: 4px; border-radius: 2px; background: var(--gray-light); overflow: hidden;
+}
+.setup-step.done { background: var(--teal); }
+.setup-step.active { background: linear-gradient(90deg, var(--teal), var(--cyan)); animation: shimmer 1.5s infinite; }
+@keyframes shimmer { 0%,100%{opacity:1} 50%{opacity:0.7} }
+
+/* Responsive */
+@media (max-width: 700px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero-visual { display: none; }
+  .form-row { flex-direction: column; gap: 0; }
+  .info-grid { grid-template-columns: 1fr; }
+  .chat-window { width: calc(100vw - 32px); right: 16px; }
+}
+
+/* Slide panel */
+.slide-panel {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(11,30,62,0.55); backdrop-filter: blur(6px);
+  display: flex; justify-content: flex-end;
+}
+.slide-inner {
+  background: var(--white); width: 100%; max-width: 520px;
+  box-shadow: var(--shadow-lg); overflow-y: auto;
+  animation: slideInRight 0.3s cubic-bezier(.4,0,.2,1);
+  display: flex; flex-direction: column;
+}
+@keyframes slideInRight { from { transform: translateX(100%) } to { transform: translateX(0) } }
+.slide-header { background: linear-gradient(135deg, var(--navy-dark), var(--navy)); padding: 20px 24px; display: flex; align-items: center; gap: 12px; }
+.slide-close { margin-left: auto; background: rgba(255,255,255,0.15); border: none; width: 30px; height: 30px; border-radius: 50%; color: white; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.slide-body { padding: 24px; flex: 1; }
+
+/* Active status indicator */
+.active-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #dcfce7; color: #166534; padding: 4px 12px;
+  border-radius: 20px; font-size: 12px; font-weight: 700;
+}
+.active-dot { width: 7px; height: 7px; background: var(--success); border-radius: 50%; animation: pulse 1.5s infinite; }
+
+/* Report card */
+.report-card { background: var(--white); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); margin-bottom: 12px; border-left: 4px solid var(--teal); }
+.report-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+.report-title { font-family: var(--font-head); font-size: 16px; font-weight: 700; color: var(--navy); }
+.report-date { font-size: 12px; color: var(--gray); }
+.biomarker-result { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.bio-result-item { background: var(--cream); border-radius: var(--radius-sm); padding: 12px; text-align: center; }
+.bri-label { font-size: 11px; color: var(--gray); margin-bottom: 4px; }
+.bri-value { font-family: var(--font-head); font-size: 18px; font-weight: 800; }
+.bri-range { font-size: 10px; color: var(--gray); }
+.bri-value.ok { color: var(--success); }
+.bri-value.warn { color: var(--warning); }
+.bri-value.bad { color: var(--danger); }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="main-nav">
+  <a class="logo" onclick="showScreen('landing')">
+    <div class="logo-icon">🧬</div>
+    <div class="logo-text">Bio-<span>Roxion</span></div>
+  </a>
+  <div class="nav-actions" id="nav-actions-guest">
+    <button class="btn btn-outline btn-sm" onclick="openAuth('login')">Login</button>
+    <button class="btn btn-cyan btn-sm" onclick="openAuth('register')">Sign Up</button>
+  </div>
+  <div class="nav-actions hidden" id="nav-actions-user">
+    <button class="nav-icon-btn" onclick="showPanel('notifications')">🔔<span class="notif-badge" id="notif-count">3</span></button>
+    <button class="nav-icon-btn" onclick="showDashTab('emergency')">🚨</button>
+    <div class="avatar avatar-navy" id="nav-avatar" onclick="showDashTab('profile')" style="cursor:pointer;">RH</div>
+  </div>
+</nav>
+
+<!-- ========== LANDING ========== -->
+<div id="landing" class="screen active">
+  <div class="hero">
+    <div class="hero-left">
+      <div class="hero-eyebrow"><div class="hero-dot"></div><span class="hero-eye-text">AI-Powered Health Detection</span></div>
+      <h1>Your Personal <span class="accent">Health Intelligence</span> System</h1>
+      <p>Bio-Roxion combines AI symptom analysis, IoT biomarker testing, and smart diagnostics — bringing cutting-edge health detection to your fingertips.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary btn-lg" onclick="openAuth('register')">🚀 Get Started Free</button>
+        <button class="btn btn-outline btn-lg" onclick="openAuth('login')">Sign In</button>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="num">50K+</div><div class="lbl">Patients</div></div>
+        <div class="hero-stat"><div class="num">98.7%</div><div class="lbl">Accuracy</div></div>
+        <div class="hero-stat"><div class="num">200+</div><div class="lbl">Diseases</div></div>
+        <div class="hero-stat"><div class="num">24/7</div><div class="lbl">AI Support</div></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-bg-icon">🧬</div>
+      <div class="hero-floating-card">
+        <div class="hfc-dot"></div>
+        <div><div class="hfc-text">IoT Kit Connected</div><div class="hfc-sub">Sending results…</div></div>
+      </div>
+      <div class="hero-vis-title">Smart Bio Analysis</div>
+      <div class="hero-vis-sub">Real-time biomarker detection via IoT</div>
+      <div class="iot-mini-grid">
+        <div class="iot-mini"><div class="icon">🩸</div><div class="val">Normal</div><div class="lbl">Blood</div></div>
+        <div class="iot-mini"><div class="icon">💧</div><div class="val">7.4 pH</div><div class="lbl">Urine</div></div>
+        <div class="iot-mini"><div class="icon">🫧</div><div class="val">Clear</div><div class="lbl">Saliva</div></div>
+      </div>
+      <div class="tag tag-green" style="align-self:flex-start;">✅ Analysis Complete</div>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <div class="features-strip">
+    <div style="text-align:center;margin-bottom:28px;">
+      <div class="section-title">Everything you need for Smart Health</div>
+      <div class="section-sub">From symptom tracking to IoT biomarker kits — Bio-Roxion covers every step</div>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card" onclick="openAuth('register')">
+        <div class="feat-icon">🤒</div>
+        <div class="feat-title">Symptom Analyzer</div>
+        <div class="feat-desc">Add symptoms manually, AI analyzes and suggests possible diseases with confidence levels.</div>
+      </div>
+      <div class="feature-card" onclick="openAuth('register')">
+        <div class="feat-icon">🧪</div>
+        <div class="feat-title">Smart Test Suggestion</div>
+        <div class="feat-desc">AI recommends necessary tests based on symptoms — blood, urine, or saliva tests.</div>
+      </div>
+      <div class="feature-card" onclick="openAuth('register')">
+        <div class="feat-icon">📡</div>
+        <div class="feat-title">IoT Detection Kit</div>
+        <div class="feat-desc">Drop your biomarker in the kit, it analyzes via IoT sensors and sends results instantly.</div>
+      </div>
+      <div class="feature-card" onclick="openAuth('register')">
+        <div class="feat-icon">🤖</div>
+        <div class="feat-title">AI Health Chatbot</div>
+        <div class="feat-desc">24/7 AI chatbot for health queries, disease info, and personalized health guidance.</div>
+      </div>
+      <div class="feature-card" onclick="openAuth('register')">
+        <div class="feat-icon">🚨</div>
+        <div class="feat-title">Emergency Connect</div>
+        <div class="feat-desc">Instantly connect with nearest hospitals, blood banks, and ambulance services.</div>
+      </div>
+      <div class="feature-card" onclick="openAuth('register')">
+        <div class="feat-icon">📊</div>
+        <div class="feat-title">Report Analysis</div>
+        <div class="feat-desc">Upload test reports, AI interprets results and recommends next steps clearly.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- How it Works -->
+  <div style="max-width:1100px;margin:0 auto;padding:0 24px 60px;">
+    <div style="text-align:center;margin-bottom:28px;">
+      <div class="section-title">How Bio-Roxion Works</div>
+      <div class="section-sub">A complete 5-step health detection journey</div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;">
+      <div style="text-align:center;padding:24px 16px;">
+        <div style="width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--navy-dark),var(--teal));color:white;font-size:22px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">1</div>
+        <div style="font-weight:700;margin-bottom:6px;">Add Symptoms</div>
+        <div style="font-size:13px;color:var(--gray);">Manually enter or select symptoms from our comprehensive library.</div>
+      </div>
+      <div style="text-align:center;padding:24px 16px;">
+        <div style="width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--navy-dark),var(--teal));color:white;font-size:22px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">2</div>
+        <div style="font-weight:700;margin-bottom:6px;">AI Analysis</div>
+        <div style="font-size:13px;color:var(--gray);">Our AI analyzes symptoms and suggests possible diseases with confidence scores.</div>
+      </div>
+      <div style="text-align:center;padding:24px 16px;">
+        <div style="width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--navy-dark),var(--teal));color:white;font-size:22px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">3</div>
+        <div style="font-weight:700;margin-bottom:6px;">Kit Testing</div>
+        <div style="font-size:13px;color:var(--gray);">Use the Bio-Roxion kit to test your biomarker — blood, urine, or saliva.</div>
+      </div>
+      <div style="text-align:center;padding:24px 16px;">
+        <div style="width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--navy-dark),var(--teal));color:white;font-size:22px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">4</div>
+        <div style="font-weight:700;margin-bottom:6px;">IoT Results</div>
+        <div style="font-size:13px;color:var(--gray);">Kit sends analyzed results via IoT directly to your Bio-Roxion dashboard.</div>
+      </div>
+      <div style="text-align:center;padding:24px 16px;">
+        <div style="width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--navy-dark),var(--teal));color:white;font-size:22px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">5</div>
+        <div style="font-weight:700;margin-bottom:6px;">Smart Guidance</div>
+        <div style="font-size:13px;color:var(--gray);">AI recommends medicine, doctor visit, or emergency action based on severity.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cta-strip">
+    <h2>Start Your Health Journey Today</h2>
+    <p>Join 50,000+ patients using Bio-Roxion for smarter, faster health detection</p>
+    <div class="cta-actions">
+      <button class="btn btn-cyan btn-lg" onclick="openAuth('register')">🚀 Create Free Account</button>
+      <button class="btn btn-outline btn-lg" style="color:white;border-color:rgba(255,255,255,0.4);" onclick="openAuth('login')">Sign In</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== DASHBOARD ========== -->
+<div id="dashboard" class="screen">
+  <div class="dashboard-header">
+    <div class="dh-profile-row">
+      <div>
+        <div class="dh-greeting">👋 Good day,</div>
+        <div class="dh-name" id="dash-name">Patient</div>
+        <div class="dh-meta" id="dash-meta">Bio-Roxion ID: BRX-001 &nbsp;·&nbsp; <span class="active-badge"><span class="active-dot"></span>Profile Active</span></div>
+      </div>
+      <div class="dh-avatar" id="dash-avatar">P</div>
+    </div>
+    <div class="dh-stats">
+      <div class="dh-stat"><div class="n" id="stat-analyses">0</div><div class="l">Analyses</div></div>
+      <div class="dh-stat"><div class="n" id="stat-tests">0</div><div class="l">Tests Done</div></div>
+      <div class="dh-stat"><div class="n" id="stat-reports">0</div><div class="l">Reports</div></div>
+    </div>
+  </div>
+  <div class="dashboard-body">
+    <div class="dash-tabs">
+      <button class="dash-tab active" onclick="showDashTab('overview')">🏠 Overview</button>
+      <button class="dash-tab" onclick="showDashTab('symptoms')">🤒 Symptoms</button>
+      <button class="dash-tab" onclick="showDashTab('kit')">🧪 Bio Kit</button>
+      <button class="dash-tab" onclick="showDashTab('results')">📊 Results</button>
+      <button class="dash-tab" onclick="showDashTab('emergency')">🚨 Emergency</button>
+      <button class="dash-tab" onclick="showDashTab('profile')">👤 Profile</button>
+    </div>
+
+    <!-- OVERVIEW PANEL -->
+    <div class="dash-panel active" id="panel-overview">
+      <div class="stat-grid">
+        <div class="stat-card"><div class="sc-icon">🧬</div><div class="sc-val" id="ov-analyses">0</div><div class="sc-lbl">Total Analyses</div></div>
+        <div class="stat-card"><div class="sc-icon">🩺</div><div class="sc-val" id="ov-health">Good</div><div class="sc-lbl">Health Status</div></div>
+        <div class="stat-card"><div class="sc-icon">📋</div><div class="sc-val" id="ov-reports">0</div><div class="sc-lbl">Test Reports</div></div>
+        <div class="stat-card"><div class="sc-icon">⚡</div><div class="sc-val">Active</div><div class="sc-lbl">Kit Status</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="card" style="cursor:pointer;" onclick="showDashTab('symptoms')">
+          <div style="font-size:28px;margin-bottom:8px;">🤒</div>
+          <div class="feat-title">Add Symptoms</div>
+          <div class="feat-desc">Describe how you feel and let AI analyze your condition.</div>
+          <button class="btn btn-primary btn-sm" style="margin-top:12px;">Start Analysis →</button>
+        </div>
+        <div class="card" style="cursor:pointer;" onclick="showDashTab('kit')">
+          <div style="font-size:28px;margin-bottom:8px;">📡</div>
+          <div class="feat-title">Use Bio Kit</div>
+          <div class="feat-desc">Submit your blood, urine, or saliva sample for IoT analysis.</div>
+          <button class="btn btn-cyan btn-sm" style="margin-top:12px;">Open Kit →</button>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px;" id="quick-tips">
+        <div class="section-title" style="font-size:16px;margin-bottom:12px;">💡 Health Tips</div>
+        <div style="display:flex;flex-direction:column;gap:8px;" id="tips-list">
+          <div style="display:flex;gap:10px;align-items:center;padding:10px;background:var(--cream);border-radius:8px;"><span>💧</span><span style="font-size:13px;">Drink at least 8 glasses of water daily to maintain proper hydration.</span></div>
+          <div style="display:flex;gap:10px;align-items:center;padding:10px;background:var(--cream);border-radius:8px;"><span>🏃</span><span style="font-size:13px;">30 minutes of moderate exercise 5 days a week reduces disease risk by 35%.</span></div>
+          <div style="display:flex;gap:10px;align-items:center;padding:10px;background:var(--cream);border-radius:8px;"><span>😴</span><span style="font-size:13px;">7-8 hours of quality sleep is essential for immune system function.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SYMPTOMS PANEL -->
+    <div class="dash-panel" id="panel-symptoms">
+      <div class="section-title" style="margin-bottom:4px;">🤒 Symptom Analyzer</div>
+      <div class="section-sub" style="margin-bottom:16px;">Add your symptoms and AI will analyze possible diseases</div>
+      <div class="symptom-input-area">
+        <div style="font-size:13px;font-weight:600;color:var(--charcoal-mid);margin-bottom:8px;">Your Symptoms</div>
+        <div class="symptom-chips" id="symptom-chips"><span style="color:var(--gray);font-size:13px;align-self:center;">No symptoms added yet...</span></div>
+        <div class="add-symptom-row">
+          <input type="text" class="form-input" id="symptom-input" placeholder="Type a symptom (e.g. fever, headache...)" onkeypress="if(event.key==='Enter')addSymptom()">
+          <button class="btn btn-primary" onclick="addSymptom()">+ Add</button>
+        </div>
+        <div class="symptom-suggestions" id="symp-suggestions">
+          <div class="symp-sugg" onclick="addSuggSymptom('Fever')">Fever</div>
+          <div class="symp-sugg" onclick="addSuggSymptom('Headache')">Headache</div>
+          <div class="symp-sugg" onclick="addSuggSymptom('Fatigue')">Fatigue</div>
+          <div class="symp-sugg" onclick="addSuggSymptom('Cough')">Cough</div>
+          <div class="symp-sugg" onclick="addSuggSymptom('Chest Pain')">Chest Pain</div>
+          <div class="symp-sugg" onclick="addSuggSymptom('Nausea')">Nausea</div>
+          <div class="symp-sugg" onclick="addSuggSymptom('Dizziness')">Dizziness</div>
+          <div class="symp-sugg" onclick="addSuggSymptom('Shortness of Breath')">Shortness of Breath</div>
+          <div class="symp-sugg" onclick="addSuggSymptom('Abdominal Pain')">Abdominal Pain</div>
+          <div class="symp-sugg" onclick="addSuggSymptom('Back Pain')">Back Pain</div>
+          <div class="symp-sugg" onclick="addSuggSymptom('Loss of Appetite')">Loss of Appetite</div>
+          <div class="symp-sugg" onclick="addSuggSymptom('Sore Throat')">Sore Throat</div>
+        </div>
+        <button class="analyze-btn" onclick="analyzeSymptoms()">🧠 Analyze with AI</button>
+      </div>
+      <div id="analysis-container"></div>
+    </div>
+
+    <!-- KIT PANEL -->
+    <div class="dash-panel" id="panel-kit">
+      <div class="section-title" style="margin-bottom:4px;">🧪 Bio-Roxion Detection Kit</div>
+      <div class="section-sub" style="margin-bottom:16px;">Select your biomarker type and submit for IoT analysis</div>
+      <div class="kit-flow">
+        <div class="kit-step">
+          <div class="kit-step-num">1</div>
+          <div class="kit-step-content">
+            <div class="ks-title">Select Biomarker Type</div>
+            <div class="ks-desc">Choose which biological sample you'll provide for analysis</div>
+            <div class="biomarker-selector">
+              <div class="bio-option selected" id="bio-blood" onclick="selectBiomarker('blood', this)">
+                <div class="bio-icon">🩸</div><div class="bio-name">Blood</div><div class="bio-desc">CBC, Glucose, Lipid</div>
+              </div>
+              <div class="bio-option" id="bio-urine" onclick="selectBiomarker('urine', this)">
+                <div class="bio-icon">💧</div><div class="bio-name">Urine</div><div class="bio-desc">pH, Protein, Creatinine</div>
+              </div>
+              <div class="bio-option" id="bio-saliva" onclick="selectBiomarker('saliva', this)">
+                <div class="bio-icon">🫧</div><div class="bio-name">Saliva</div><div class="bio-desc">Cortisol, Amylase, DNA</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="kit-step">
+          <div class="kit-step-num">2</div>
+          <div class="kit-step-content">
+            <div class="ks-title">Prepare Your Sample</div>
+            <div class="ks-desc" id="kit-prep-desc">For blood: Use the lancet to collect 2-3 drops on the test strip. Ensure clean finger.</div>
+          </div>
+        </div>
+        <div class="kit-step">
+          <div class="kit-step-num">3</div>
+          <div class="kit-step-content">
+            <div class="ks-title">Insert into Kit & Submit</div>
+            <div class="ks-desc">Place the sample strip in the Bio-Roxion kit slot. The IoT sensor will automatically detect and analyze.</div>
+            <button class="btn btn-cyan" style="margin-top:12px;" onclick="submitKitSample()">📡 Submit for IoT Analysis</button>
+          </div>
+        </div>
+        <div class="iot-status-card hidden" id="iot-status-card">
+          <div class="iot-pulse"></div>
+          <div class="iot-text">
+            <div class="it-title" id="iot-status-title">Transmitting to IoT Server…</div>
+            <div class="it-sub" id="iot-status-sub">Bio-Roxion kit is processing your sample</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTS PANEL -->
+    <div class="dash-panel" id="panel-results">
+      <div class="section-title" style="margin-bottom:4px;">📊 Test Results & Reports</div>
+      <div class="section-sub" style="margin-bottom:16px;">View IoT results and AI-generated recommendations</div>
+      <div id="results-container">
+        <div style="text-align:center;padding:40px;color:var(--gray);">
+          <div style="font-size:48px;margin-bottom:12px;">🔬</div>
+          <div style="font-size:16px;font-weight:600;margin-bottom:6px;">No Results Yet</div>
+          <div style="font-size:14px;">Complete a bio kit analysis to see results here.</div>
+          <button class="btn btn-primary" style="margin-top:16px;" onclick="showDashTab('kit')">Go to Bio Kit →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- EMERGENCY PANEL -->
+    <div class="dash-panel" id="panel-emergency">
+      <div class="section-title" style="margin-bottom:4px;">🚨 Emergency Services</div>
+      <div class="section-sub" style="margin-bottom:16px;">Quick access to nearby hospitals, blood banks, and ambulances</div>
+      <div style="background:#fee2e2;border:1.5px solid #fca5a5;border-radius:var(--radius);padding:14px;margin-bottom:20px;display:flex;align-items:center;gap:12px;">
+        <span style="font-size:24px;">⚠️</span>
+        <div>
+          <div style="font-weight:700;color:#991b1b;font-size:14px;">Emergency? Call immediately:</div>
+          <div style="font-size:13px;color:#991b1b;">Bangladesh Emergency: <strong>999</strong> &nbsp;|&nbsp; Ambulance: <strong>199</strong></div>
+        </div>
+      </div>
+      <div class="emergency-grid">
+        <div class="emergency-card" onclick="showNearby('hospital')">
+          <div class="emer-icon">🏥</div>
+          <div class="emer-title">Nearest Hospital</div>
+          <div class="emer-status">● 3 within 5km</div>
+        </div>
+        <div class="emergency-card" onclick="showNearby('blood')">
+          <div class="emer-icon">🩸</div>
+          <div class="emer-title">Blood Bank</div>
+          <div class="emer-status">● Available nearby</div>
+        </div>
+        <div class="emergency-card emer-danger" onclick="callAmbulance()">
+          <div class="emer-icon">🚑</div>
+          <div class="emer-title">Call Ambulance</div>
+          <div style="font-size:12px;color:var(--danger);font-weight:600;">● Tap to dispatch</div>
+        </div>
+        <div class="emergency-card" onclick="showNearby('doctor')">
+          <div class="emer-icon">👨‍⚕️</div>
+          <div class="emer-title">Find Doctor</div>
+          <div class="emer-status">● 12 available</div>
+        </div>
+      </div>
+      <div class="nearby-list hidden" id="nearby-list"></div>
+    </div>
+
+    <!-- PROFILE PANEL -->
+    <div class="dash-panel" id="panel-profile">
+      <div class="profile-card">
+        <div class="profile-avatar" id="prof-avatar">P</div>
+        <div style="flex:1;">
+          <div class="profile-name" id="prof-name">Patient Name</div>
+          <div class="profile-id">Bio-Roxion ID: BRX-<span id="prof-id">001</span></div>
+          <div style="margin-top:8px;"><span class="active-badge"><span class="active-dot"></span>Profile Active</span></div>
+        </div>
+        <button class="profile-edit" onclick="openEditProfile()">✏️ Edit</button>
+      </div>
+      <div class="info-grid" id="profile-info-grid">
+        <div class="info-item"><div class="info-label">Full Name</div><div class="info-value" id="pi-name">—</div></div>
+        <div class="info-item"><div class="info-label">Phone</div><div class="info-value" id="pi-phone">—</div></div>
+        <div class="info-item"><div class="info-label">Gender</div><div class="info-value" id="pi-gender">—</div></div>
+        <div class="info-item"><div class="info-label">Age</div><div class="info-value" id="pi-age">—</div></div>
+        <div class="info-item"><div class="info-label">Blood Group</div><div class="info-value" id="pi-blood">—</div></div>
+        <div class="info-item"><div class="info-label">Location</div><div class="info-value" id="pi-location">—</div></div>
+      </div>
+      <div class="health-timeline">
+        <div class="section-title" style="font-size:16px;margin-bottom:14px;">🕐 Health History</div>
+        <div id="health-history">
+          <div style="text-align:center;padding:20px;color:var(--gray);font-size:14px;">No health history yet. Complete your first analysis.</div>
+        </div>
+      </div>
+      <button class="btn btn-outline" style="margin-top:16px;width:100%;justify-content:center;color:var(--danger);border-color:var(--danger);" onclick="logout()">🚪 Logout</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== AUTH MODAL ========== -->
+<div class="modal-overlay hidden" id="auth-modal" onclick="closeAuthOnOverlay(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <button class="modal-close" onclick="closeAuth()">✕</button>
+      <div class="modal-logo">
+        <div class="modal-logo-icon">🧬</div>
+        <div class="modal-logo-text">Bio-Roxion</div>
+      </div>
+      <div class="modal-title" id="modal-title">Welcome Back</div>
+      <div class="modal-sub" id="modal-sub">Sign in to your health dashboard</div>
+    </div>
+    <div class="modal-body">
+      <div class="auth-toggle">
+        <div class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Login</div>
+        <div class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">Create Account</div>
+      </div>
+      <!-- Login Fields -->
+      <div id="login-fields">
+        <button class="google-btn" onclick="googleSignIn()">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          Continue with Gmail
+        </button>
+        <div class="divider-or"><span>or</span></div>
+        <div class="form-group">
+          <label class="form-label">Gmail Address</label>
+          <input type="email" class="form-input" id="login-email" placeholder="you@gmail.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-input" id="login-password" placeholder="Enter password">
+        </div>
+        <button class="auth-submit" onclick="submitLogin()">Sign In →</button>
+        <div style="text-align:center;margin-top:12px;font-size:13px;color:var(--gray);">Don't have an account? <a href="#" onclick="switchAuthTab('register');return false;" style="color:var(--teal);font-weight:600;">Register</a></div>
+      </div>
+      <!-- Register Fields -->
+      <div id="register-fields" class="hidden">
+        <div id="reg-step-1">
+          <div class="setup-steps">
+            <div class="setup-step active"></div>
+            <div class="setup-step"></div>
+            <div class="setup-step"></div>
+          </div>
+          <button class="google-btn" onclick="googleSignIn()">
+            <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+            Sign up with Gmail
+          </button>
+          <div class="divider-or"><span>or fill manually</span></div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">First Name</label><input type="text" class="form-input" id="reg-fname" placeholder="First name"></div>
+            <div class="form-group"><label class="form-label">Last Name</label><input type="text" class="form-input" id="reg-lname" placeholder="Last name"></div>
+          </div>
+          <div class="form-group"><label class="form-label">Gmail Address</label><input type="email" class="form-input" id="reg-email" placeholder="you@gmail.com"></div>
+          <div class="form-group"><label class="form-label">Password</label><input type="password" class="form-input" id="reg-password" placeholder="Create a strong password"></div>
+          <button class="auth-submit" onclick="regStep2()">Continue → Basic Info</button>
+        </div>
+        <div id="reg-step-2" class="hidden">
+          <div class="setup-steps">
+            <div class="setup-step done"></div>
+            <div class="setup-step active"></div>
+            <div class="setup-step"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Phone Number</label><input type="tel" class="form-input" id="reg-phone" placeholder="+880 1XXXXXXXXX"></div>
+            <div class="form-group"><label class="form-label">Age</label><input type="number" class="form-input" id="reg-age" placeholder="Age" min="1" max="120"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Gender</label>
+              <select class="form-input" id="reg-gender">
+                <option value="">Select gender</option>
+                <option>Male</option><option>Female</option><option>Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Blood Group</label>
+              <select class="form-input" id="reg-blood">
+                <option value="">Select</option>
+                <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group"><label class="form-label">Location / District</label><input type="text" class="form-input" id="reg-location" placeholder="e.g. Dhaka, Chittagong..."></div>
+          <button class="auth-submit" onclick="regStep3()">Continue → Medical Info</button>
+          <button class="btn btn-outline btn-sm" style="margin-top:8px;width:100%;justify-content:center;" onclick="document.getElementById('reg-step-1').classList.remove('hidden');document.getElementById('reg-step-2').classList.add('hidden')">← Back</button>
+        </div>
+        <div id="reg-step-3" class="hidden">
+          <div class="setup-steps">
+            <div class="setup-step done"></div>
+            <div class="setup-step done"></div>
+            <div class="setup-step active"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Any known allergies?</label>
+            <input type="text" class="form-input" id="reg-allergy" placeholder="e.g. Penicillin, Pollen, None">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Pre-existing conditions?</label>
+            <input type="text" class="form-input" id="reg-conditions" placeholder="e.g. Diabetes, Hypertension, None">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Current medications?</label>
+            <input type="text" class="form-input" id="reg-medications" placeholder="e.g. Metformin 500mg, None">
+          </div>
+          <div style="background:var(--cyan-pale);border-radius:var(--radius-sm);padding:12px;margin-bottom:16px;font-size:13px;color:var(--navy);">
+            ✅ By creating your profile, it will be <strong>activated immediately</strong> and you'll get full access to Bio-Roxion's health platform.
+          </div>
+          <button class="auth-submit" onclick="completeRegistration()">🚀 Activate My Profile</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT PROFILE SLIDE PANEL -->
+<div class="slide-panel hidden" id="edit-profile-panel" onclick="closeEditOnOverlay(event)">
+  <div class="slide-inner">
+    <div class="slide-header">
+      <div style="font-family:var(--font-head);font-size:18px;font-weight:700;color:white;">✏️ Edit Profile</div>
+      <button class="slide-close" onclick="closeEditProfile()">✕</button>
+    </div>
+    <div class="slide-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">First Name</label><input type="text" class="form-input" id="edit-fname"></div>
+        <div class="form-group"><label class="form-label">Last Name</label><input type="text" class="form-input" id="edit-lname"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Phone</label><input type="tel" class="form-input" id="edit-phone"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Age</label><input type="number" class="form-input" id="edit-age"></div>
+        <div class="form-group"><label class="form-label">Gender</label><select class="form-input" id="edit-gender"><option>Male</option><option>Female</option><option>Other</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Blood Group</label><select class="form-input" id="edit-blood"><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>O+</option><option>O-</option><option>AB+</option><option>AB-</option></select></div>
+        <div class="form-group"><label class="form-label">Location</label><input type="text" class="form-input" id="edit-location"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Allergies</label><input type="text" class="form-input" id="edit-allergy"></div>
+      <div class="form-group"><label class="form-label">Pre-existing Conditions</label><input type="text" class="form-input" id="edit-conditions"></div>
+      <button class="auth-submit" onclick="saveProfile()">💾 Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- CHATBOT -->
+<button class="chat-fab" id="chat-fab" onclick="toggleChat()">🤖<span class="chat-badge">AI</span></button>
+<div class="chat-window hidden" id="chat-window">
+  <div class="chat-header">
+    <div class="chat-bot-av">🤖</div>
+    <div style="flex:1;">
+      <div class="ch-name">RoxBot — Health AI</div>
+      <div class="ch-status"><span style="width:7px;height:7px;background:var(--success);border-radius:50%;display:inline-block;"></span>Online · Specialized in Health</div>
+    </div>
+    <button class="chat-close-btn" onclick="toggleChat()">✕</button>
+  </div>
+  <div class="chat-messages" id="chat-messages">
+    <div class="msg msg-bot"><div class="msg-bubble">👋 Hi! I'm <strong>RoxBot</strong>, your personal health AI.<br><br>I can help with:<br>• 🩸 Blood, urine & saliva disease info<br>• 🤒 Symptom guidance<br>• 💊 Medicine & treatment info<br>• 🏥 Hospital & doctor guidance<br><br>What health question can I help with today?</div><div class="msg-time">Just now</div></div>
+  </div>
+  <div class="chat-suggestions" id="chat-suggestions">
+    <div class="chat-chip" onclick="sendChatMsg('What does high blood sugar indicate?')">High blood sugar</div>
+    <div class="chat-chip" onclick="sendChatMsg('What are symptoms of anemia?')">Anemia symptoms</div>
+    <div class="chat-chip" onclick="sendChatMsg('What can urine color tell about my health?')">Urine color meaning</div>
+    <div class="chat-chip" onclick="sendChatMsg('How to improve kidney health?')">Kidney health</div>
+  </div>
+  <div class="chat-input-row">
+    <input type="text" id="chat-input" placeholder="Ask a health question..." onkeypress="if(event.key==='Enter')sendChatFromInput()">
+    <button class="chat-send-btn" onclick="sendChatFromInput()">➤</button>
+  </div>
+</div>
+
+<script>
+// ===== STATE =====
+let currentUser = null;
+let symptoms = [];
+let selectedBiomarker = 'blood';
+let analysisCount = 0;
+let testCount = 0;
+let reportCount = 0;
+let chatOpen = false;
+let healthHistory = [];
+
+// ===== SCREEN MANAGEMENT =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function showDashTab(tab) {
+  if (!currentUser) { openAuth('login'); return; }
+  showScreen('dashboard');
+  document.querySelectorAll('.dash-tab').forEach((t,i) => {
+    const tabs = ['overview','symptoms','kit','results','emergency','profile'];
+    t.classList.toggle('active', tabs[i] === tab);
+  });
+  document.querySelectorAll('.dash-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-'+tab).classList.add('active');
+}
+
+// ===== AUTH =====
+let authMode = 'login';
+function openAuth(mode) {
+  authMode = mode;
+  document.getElementById('auth-modal').classList.remove('hidden');
+  switchAuthTab(mode);
+}
+function closeAuth() { document.getElementById('auth-modal').classList.add('hidden'); }
+function closeAuthOnOverlay(e) { if(e.target.id==='auth-modal') closeAuth(); }
+
+function switchAuthTab(tab) {
+  authMode = tab;
+  document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+  document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+  document.getElementById('login-fields').classList.toggle('hidden', tab !== 'login');
+  document.getElementById('register-fields').classList.toggle('hidden', tab !== 'register');
+  document.getElementById('modal-title').textContent = tab === 'login' ? 'Welcome Back' : 'Create Account';
+  document.getElementById('modal-sub').textContent = tab === 'login' ? 'Sign in to your health dashboard' : 'Join Bio-Roxion — your health AI';
+}
+
+function googleSignIn() {
+  closeAuth();
+  const names = ['Rahim Ahmed','Sadia Islam','Karim Hassan','Nusrat Jahan'];
+  const n = names[Math.floor(Math.random()*names.length)];
+  loginUser({ name: n, email: n.toLowerCase().replace(' ','.')+('@gmail.com'), phone: '+880 1700-000000', gender: 'Male', age: '28', blood: 'O+', location: 'Dhaka', allergy: 'None', conditions: 'None', medications: 'None' });
+}
+
+function submitLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-password').value.trim();
+  if (!email || !pass) { showToast('⚠️ Please enter email and password'); return; }
+  closeAuth();
+  loginUser({ name: email.split('@')[0].replace('.', ' ').replace(/\b\w/g, c=>c.toUpperCase()), email, phone: '—', gender: '—', age: '—', blood: '—', location: '—', allergy: '—', conditions: '—', medications: '—' });
+}
+
+function regStep2() {
+  const f = document.getElementById('reg-fname').value.trim();
+  const e = document.getElementById('reg-email').value.trim();
+  const p = document.getElementById('reg-password').value.trim();
+  if (!f || !e || !p) { showToast('⚠️ Please fill in all fields'); return; }
+  document.getElementById('reg-step-1').classList.add('hidden');
+  document.getElementById('reg-step-2').classList.remove('hidden');
+}
+function regStep3() {
+  document.getElementById('reg-step-2').classList.add('hidden');
+  document.getElementById('reg-step-3').classList.remove('hidden');
+}
+function completeRegistration() {
+  const fn = document.getElementById('reg-fname').value.trim();
+  const ln = document.getElementById('reg-lname').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  if (!fn) { showToast('⚠️ Please go back and enter your name'); return; }
+  closeAuth();
+  loginUser({
+    name: fn+' '+ln,
+    email,
+    phone: document.getElementById('reg-phone').value||'—',
+    gender: document.getElementById('reg-gender').value||'—',
+    age: document.getElementById('reg-age').value||'—',
+    blood: document.getElementById('reg-blood').value||'—',
+    location: document.getElementById('reg-location').value||'—',
+    allergy: document.getElementById('reg-allergy').value||'None',
+    conditions: document.getElementById('reg-conditions').value||'None',
+    medications: document.getElementById('reg-medications').value||'None'
+  });
+}
+
+function loginUser(user) {
+  currentUser = user;
+  // Update navbar
+  document.getElementById('nav-actions-guest').classList.add('hidden');
+  document.getElementById('nav-actions-user').classList.remove('hidden');
+  const initials = user.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  document.getElementById('nav-avatar').textContent = initials;
+  // Update dashboard
+  document.getElementById('dash-name').textContent = user.name;
+  document.getElementById('dash-avatar').textContent = initials;
+  document.getElementById('dash-meta').innerHTML = `Bio-Roxion ID: BRX-${String(Math.floor(Math.random()*900)+100)} &nbsp;·&nbsp; <span class="active-badge"><span class="active-dot"></span>Profile Active</span>`;
+  document.getElementById('prof-avatar').textContent = initials;
+  document.getElementById('prof-name').textContent = user.name;
+  document.getElementById('prof-id').textContent = String(Math.floor(Math.random()*900)+100);
+  document.getElementById('pi-name').textContent = user.name;
+  document.getElementById('pi-phone').textContent = user.phone;
+  document.getElementById('pi-gender').textContent = user.gender;
+  document.getElementById('pi-age').textContent = user.age !== '—' ? user.age+' years' : '—';
+  document.getElementById('pi-blood').textContent = user.blood;
+  document.getElementById('pi-location').textContent = user.location;
+  // Prefill edit form
+  const parts = user.name.split(' ');
+  document.getElementById('edit-fname').value = parts[0]||'';
+  document.getElementById('edit-lname').value = parts.slice(1).join(' ')||'';
+  document.getElementById('edit-phone').value = user.phone !== '—' ? user.phone : '';
+  document.getElementById('edit-age').value = user.age !== '—' ? user.age : '';
+  document.getElementById('edit-location').value = user.location !== '—' ? user.location : '';
+  document.getElementById('edit-allergy').value = user.allergy||'';
+  document.getElementById('edit-conditions').value = user.conditions||'';
+  showScreen('dashboard');
+  showDashTab('overview');
+  showToast('✅ Welcome to Bio-Roxion, ' + user.name.split(' ')[0] + '! Your profile is active.');
+}
+
+function logout() {
+  currentUser = null;
+  document.getElementById('nav-actions-guest').classList.remove('hidden');
+  document.getElementById('nav-actions-user').classList.add('hidden');
+  symptoms = [];
+  document.getElementById('analysis-container').innerHTML = '';
+  showScreen('landing');
+  showToast('👋 You have been logged out.');
+}
+
+// ===== PROFILE EDIT =====
+function openEditProfile() { document.getElementById('edit-profile-panel').classList.remove('hidden'); }
+function closeEditProfile() { document.getElementById('edit-profile-panel').classList.add('hidden'); }
+function closeEditOnOverlay(e) { if(e.target.id==='edit-profile-panel') closeEditProfile(); }
+function saveProfile() {
+  const fn = document.getElementById('edit-fname').value.trim();
+  const ln = document.getElementById('edit-lname').value.trim();
+  const name = fn + (ln ? ' '+ln : '');
+  currentUser.name = name;
+  currentUser.phone = document.getElementById('edit-phone').value||'—';
+  currentUser.age = document.getElementById('edit-age').value||'—';
+  const genderEl = document.getElementById('edit-gender');
+  currentUser.gender = genderEl.value;
+  const bloodEl = document.getElementById('edit-blood');
+  currentUser.blood = bloodEl.value;
+  currentUser.location = document.getElementById('edit-location').value||'—';
+  currentUser.allergy = document.getElementById('edit-allergy').value||'None';
+  currentUser.conditions = document.getElementById('edit-conditions').value||'None';
+  loginUser(currentUser);
+  closeEditProfile();
+  showToast('✅ Profile updated successfully!');
+}
+
+// ===== SYMPTOMS =====
+function addSymptom() {
+  const input = document.getElementById('symptom-input');
+  const val = input.value.trim();
+  if (!val) return;
+  if (symptoms.includes(val)) { showToast('⚠️ Symptom already added'); input.value=''; return; }
+  symptoms.push(val);
+  renderSymptomChips();
+  input.value = '';
+}
+function addSuggSymptom(s) {
+  if (symptoms.includes(s)) { showToast('⚠️ Already added'); return; }
+  symptoms.push(s);
+  renderSymptomChips();
+}
+function removeSymptom(s) {
+  symptoms = symptoms.filter(x => x !== s);
+  renderSymptomChips();
+}
+function renderSymptomChips() {
+  const el = document.getElementById('symptom-chips');
+  if (symptoms.length === 0) {
+    el.innerHTML = '<span style="color:var(--gray);font-size:13px;align-self:center;">No symptoms added yet...</span>';
+  } else {
+    el.innerHTML = symptoms.map(s => `<div class="symptom-chip">${s}<button onclick="removeSymptom('${s}')">×</button></div>`).join('');
+  }
+}
+
+const diseaseData = {
+  fever: { diseases: [{name:'Dengue Fever',prob:78,color:'#ef4444'},{name:'Malaria',prob:65,color:'#f59e0b'},{name:'Typhoid',prob:52,color:'#6366f1'}], tests: [{name:'NS1 Antigen Test',type:'Blood',icon:'🩸'},{name:'Complete Blood Count',type:'Blood',icon:'🩸'},{name:'Platelet Count',type:'Blood',icon:'🩸'}] },
+  headache: { diseases: [{name:'Migraine',prob:72,color:'#8b5cf6'},{name:'Hypertension',prob:58,color:'#ef4444'},{name:'Dehydration',prob:45,color:'#06b6d4'}], tests: [{name:'Blood Pressure Check',type:'Clinical',icon:'🩺'},{name:'MRI Brain Scan',type:'Imaging',icon:'🧠'},{name:'Electrolyte Panel',type:'Blood',icon:'🩸'}] },
+  cough: { diseases: [{name:'Pneumonia',prob:70,color:'#ef4444'},{name:'Bronchitis',prob:62,color:'#f59e0b'},{name:'COVID-19',prob:55,color:'#6366f1'}], tests: [{name:'Chest X-Ray',type:'Imaging',icon:'🫁'},{name:'Sputum Culture',type:'Saliva',icon:'🫧'},{name:'Oximetry',type:'Clinical',icon:'🩺'}] },
+  chest: { diseases: [{name:'Angina / Heart Disease',prob:82,color:'#ef4444'},{name:'GERD / Acid Reflux',prob:60,color:'#f59e0b'},{name:'Costochondritis',prob:38,color:'#6366f1'}], tests: [{name:'ECG / EKG',type:'Clinical',icon:'❤️'},{name:'Troponin Test',type:'Blood',icon:'🩸'},{name:'Echocardiogram',type:'Imaging',icon:'🫀'}] },
+  abdominal: { diseases: [{name:'Appendicitis',prob:68,color:'#ef4444'},{name:'Gastritis',prob:72,color:'#f59e0b'},{name:'IBS',prob:55,color:'#6366f1'}], tests: [{name:'Abdominal Ultrasound',type:'Imaging',icon:'🔬'},{name:'H. Pylori Test',type:'Blood',icon:'🩸'},{name:'Stool Analysis',type:'Stool',icon:'🧪'}] },
+  urine: { diseases: [{name:'UTI',prob:85,color:'#ef4444'},{name:'Kidney Stones',prob:60,color:'#f59e0b'},{name:'Diabetes',prob:45,color:'#6366f1'}], tests: [{name:'Urinalysis (UA)',type:'Urine',icon:'💧'},{name:'Urine Culture',type:'Urine',icon:'💧'},{name:'Kidney Function Test',type:'Blood',icon:'🩸'}] },
+  default: { diseases: [{name:'General Inflammation',prob:55,color:'#6366f1'},{name:'Viral Infection',prob:48,color:'#f59e0b'},{name:'Nutritional Deficiency',prob:42,color:'#22c55e'}], tests: [{name:'Complete Blood Count',type:'Blood',icon:'🩸'},{name:'CRP / ESR Test',type:'Blood',icon:'🩸'},{name:'Vitamin Panel',type:'Blood',icon:'🩸'}] }
+};
+
+function analyzeSymptoms() {
+  if (symptoms.length === 0) { showToast('⚠️ Please add at least one symptom'); return; }
+  const container = document.getElementById('analysis-container');
+  container.innerHTML = `<div class="analysis-result"><div class="analysis-loading"><div class="loading-spinner"></div><div style="font-weight:600;color:var(--charcoal);">AI is analyzing your symptoms…</div><div style="font-size:13px;color:var(--gray);margin-top:4px;">Scanning ${symptoms.length} symptom(s) against 200+ disease patterns</div></div></div>`;
+  setTimeout(() => {
+    // Pick disease data based on symptoms
+    let key = 'default';
+    const symsLower = symptoms.join(' ').toLowerCase();
+    if (symsLower.includes('fever')) key = 'fever';
+    else if (symsLower.includes('head')) key = 'headache';
+    else if (symsLower.includes('cough')) key = 'cough';
+    else if (symsLower.includes('chest')) key = 'chest';
+    else if (symsLower.includes('abdom') || symsLower.includes('stomach')) key = 'abdominal';
+    else if (symsLower.includes('urin')) key = 'urine';
+    const data = diseaseData[key];
+    analysisCount++;
+    document.getElementById('ov-analyses').textContent = analysisCount;
+    document.getElementById('stat-analyses').textContent = analysisCount;
+    // Add to health history
+    addHealthHistory('Symptom Analysis', symptoms.join(', '), data.diseases[0].name);
+    container.innerHTML = `
+      <div class="analysis-result">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+          <div style="font-size:22px;">🧠</div>
+          <div>
+            <div style="font-family:var(--font-head);font-size:17px;font-weight:700;color:var(--navy);">AI Analysis Complete</div>
+            <div style="font-size:13px;color:var(--gray);">Based on: ${symptoms.map(s=>`<strong>${s}</strong>`).join(', ')}</div>
+          </div>
+          <span class="badge badge-success" style="margin-left:auto;">✅ Done</span>
+        </div>
+        <div style="font-size:13px;font-weight:600;color:var(--charcoal-mid);margin-bottom:10px;">Possible Conditions</div>
+        ${data.diseases.map(d => `
+          <div class="disease-card">
+            <div class="disease-name">${d.name}</div>
+            <div class="disease-prob">
+              <div class="prob-bar"><div class="prob-fill" style="width:${d.prob}%"></div></div>
+              <div class="prob-text">${d.prob}%</div>
+            </div>
+            <div style="font-size:12px;color:var(--gray);">Confidence based on symptom pattern matching</div>
+          </div>`).join('')}
+        <div class="test-suggestions">
+          <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:10px;">🧪 Recommended Tests</div>
+          ${data.tests.map(t => `
+            <div class="test-item">
+              <div class="test-icon">${t.icon}</div>
+              <div><div class="test-name">${t.name}</div><div class="test-type">Sample: ${t.type}</div></div>
+              <button class="btn btn-cyan btn-sm" style="margin-left:auto;" onclick="showDashTab('kit')">Order Kit</button>
+            </div>`).join('')}
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:14px;" onclick="showDashTab('kit')">📡 Proceed to Bio Kit →</button>
+      </div>`;
+  }, 2200);
+}
+
+// ===== BIO KIT =====
+function selectBiomarker(type, el) {
+  selectedBiomarker = type;
+  document.querySelectorAll('.bio-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  const descs = {
+    blood: 'For blood: Use the lancet to collect 2-3 drops on the test strip. Ensure clean finger before pricking.',
+    urine: 'For urine: Collect 5ml mid-stream urine in the provided cup. Insert the test strip for 10 seconds.',
+    saliva: 'For saliva: Do not eat/drink 30 mins before. Spit 2ml into the collection tube provided in the kit.'
+  };
+  document.getElementById('kit-prep-desc').textContent = descs[type];
+}
+
+function submitKitSample() {
+  const card = document.getElementById('iot-status-card');
+  card.classList.remove('hidden');
+  const statusText = document.getElementById('iot-status-title');
+  const statusSub = document.getElementById('iot-status-sub');
+  const msgs = [
+    ['📡 Connecting to IoT Server…', 'Establishing secure connection'],
+    ['🔬 Analyzing Biomarker…', `Processing ${selectedBiomarker} sample in real-time`],
+    ['📊 Generating Results…', 'AI interpreting sensor readings'],
+    ['✅ Analysis Complete!', 'Results ready on your dashboard']
+  ];
+  let i = 0;
+  const iv = setInterval(() => {
+    if (i >= msgs.length) {
+      clearInterval(iv);
+      testCount++;
+      reportCount++;
+      document.getElementById('stat-tests').textContent = testCount;
+      document.getElementById('stat-reports').textContent = reportCount;
+      document.getElementById('ov-reports').textContent = reportCount;
+      generateResults();
+      showToast('✅ IoT Results received! Check your Results tab.');
+      addHealthHistory('Bio Kit Test', selectedBiomarker.charAt(0).toUpperCase()+selectedBiomarker.slice(1)+' sample submitted', 'Results ready');
+      return;
+    }
+    statusText.textContent = msgs[i][0];
+    statusSub.textContent = msgs[i][1];
+    i++;
+  }, 1500);
+}
+
+const bioResults = {
+  blood: [
+    { label: 'Hemoglobin', value: '13.2', unit: 'g/dL', range: '13.5-17.5', status: 'warn' },
+    { label: 'WBC Count', value: '9800', unit: '/μL', range: '4000-11000', status: 'ok' },
+    { label: 'Platelet', value: '155000', unit: '/μL', range: '150k-400k', status: 'ok' },
+    { label: 'Blood Sugar', value: '128', unit: 'mg/dL', range: '70-100', status: 'bad' },
+    { label: 'Creatinine', value: '1.1', unit: 'mg/dL', range: '0.6-1.2', status: 'ok' },
+    { label: 'CRP', value: '8.2', unit: 'mg/L', range: '<5', status: 'bad' }
+  ],
+  urine: [
+    { label: 'pH Level', value: '6.8', unit: '', range: '4.6-8.0', status: 'ok' },
+    { label: 'Protein', value: 'Trace', unit: '', range: 'Negative', status: 'warn' },
+    { label: 'Glucose', value: '++', unit: '', range: 'Negative', status: 'bad' },
+    { label: 'WBC (Urine)', value: '5', unit: '/HPF', range: '0-5', status: 'ok' },
+    { label: 'Specific Gravity', value: '1.018', unit: '', range: '1.001-1.030', status: 'ok' },
+    { label: 'Ketones', value: 'Trace', unit: '', range: 'Negative', status: 'warn' }
+  ],
+  saliva: [
+    { label: 'Cortisol', value: '24.8', unit: 'nmol/L', range: '13-24', status: 'warn' },
+    { label: 'Amylase', value: '182', unit: 'U/L', range: '10-200', status: 'ok' },
+    { label: 'IgA', value: '0.18', unit: 'g/L', range: '0.1-0.4', status: 'ok' },
+    { label: 'pH', value: '7.2', unit: '', range: '6.5-7.5', status: 'ok' },
+    { label: 'Nitric Oxide', value: '12', unit: 'μM', range: '5-20', status: 'ok' },
+    { label: 'CRP (salivary)', value: '4.1', unit: 'mg/L', range: '<5', status: 'ok' }
+  ]
+};
+
+function generateResults() {
+  const data = bioResults[selectedBiomarker];
+  const badCount = data.filter(d => d.status === 'bad').length;
+  const warnCount = data.filter(d => d.status === 'warn').length;
+  let severity, sevClass, recommendations;
+  if (badCount >= 2) {
+    severity = { icon:'🚨', title:'Serious Abnormality Detected', sub:'Immediate medical attention recommended', cls:'major' };
+    recommendations = [
+      { icon:'🏥', title:'Visit a Hospital Immediately', desc:'Multiple critical markers detected. Do not delay medical consultation.' },
+      { icon:'👨‍⚕️', title:'See a Specialist', desc:'Ask for a specialist referral based on these results (Endocrinologist / Internist).' },
+      { icon:'📵', title:'Avoid Self-Medication', desc:'Do not take medications without doctor\'s prescription based on these results.' },
+      { icon:'🚑', title:'Emergency Contact', desc:'If symptoms worsen, call emergency services immediately at 999 or 199.' }
+    ];
+  } else if (warnCount >= 2 || badCount === 1) {
+    severity = { icon:'⚠️', title:'Minor Issues Detected', sub:'Some values outside normal range — monitor closely', cls:'minor' };
+    recommendations = [
+      { icon:'💊', title:'Suggested Supplements', desc:'Consider iron supplements & vitamin D based on low hemoglobin patterns.' },
+      { icon:'🥗', title:'Dietary Changes', desc:'Reduce sugar intake, increase fiber and hydration. Avoid processed foods.' },
+      { icon:'🩺', title:'Follow-up Recommended', desc:'Schedule a follow-up test in 2 weeks to track progress.' },
+      { icon:'🏃', title:'Light Exercise', desc:'30 minutes of walking daily can help regulate blood sugar and circulation.' }
+    ];
+  } else {
+    severity = { icon:'✅', title:'Results Look Normal', sub:'No major abnormalities detected — keep it up!', cls:'normal' };
+    recommendations = [
+      { icon:'🥦', title:'Maintain Healthy Diet', desc:'Continue with a balanced diet rich in fruits, vegetables, and proteins.' },
+      { icon:'🏃', title:'Stay Active', desc:'Regular exercise keeps your biomarkers in the optimal range.' },
+      { icon:'💧', title:'Hydration', desc:'Drink 8+ glasses of water daily to maintain optimal biomarker levels.' },
+      { icon:'🔄', title:'Routine Check', desc:'Schedule next Bio-Roxion kit check in 3 months for regular monitoring.' }
+    ];
+  }
+
+  const container = document.getElementById('results-container');
+  container.innerHTML = `
+    <div class="result-severity ${severity.cls}">
+      <div class="rs-icon">${severity.icon}</div>
+      <div><div class="rs-title">${severity.title}</div><div class="rs-sub">${severity.sub}</div></div>
+    </div>
+    <div class="report-card">
+      <div class="report-header">
+        <div>
+          <div class="report-title">🔬 ${selectedBiomarker.charAt(0).toUpperCase()+selectedBiomarker.slice(1)} Biomarker Analysis</div>
+          <div class="report-date">Analyzed via IoT Kit · ${new Date().toLocaleString()}</div>
+        </div>
+        <span class="tag tag-cyan">IoT Report</span>
+      </div>
+      <div class="biomarker-result">
+        ${data.map(d => `
+          <div class="bio-result-item">
+            <div class="bri-label">${d.label}</div>
+            <div class="bri-value ${d.status}">${d.value}${d.unit}</div>
+            <div class="bri-range">Ref: ${d.range}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+    <div style="font-family:var(--font-head);font-size:16px;font-weight:700;margin-bottom:12px;">💡 AI Recommendations</div>
+    <div class="recommendation-list">
+      ${recommendations.map(r => `
+        <div class="rec-item">
+          <div class="rec-icon">${r.icon}</div>
+          <div><div class="rec-title">${r.title}</div><div class="rec-desc">${r.desc}</div></div>
+        </div>`).join('')}
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:12px;" onclick="showDashTab('emergency')">🚨 Connect Emergency Services</button>
+  `;
+}
+
+// ===== EMERGENCY =====
+const nearbyData = {
+  hospital: [
+    { name:'Dhaka Medical College Hospital', dist:'1.2 km', icon:'🏥', status:'Emergency Open' },
+    { name:'Square Hospital Ltd', dist:'2.5 km', icon:'🏥', status:'Available' },
+    { name:'Apollo Hospitals Dhaka', dist:'4.1 km', icon:'🏥', status:'Available' }
+  ],
+  blood: [
+    { name:'Sandhani Blood Bank', dist:'0.8 km', icon:'🩸', status:'A+, O+ Available' },
+    { name:'Dhaka Central Blood Bank', dist:'1.9 km', icon:'🩸', status:'All Groups' },
+    { name:'Red Crescent Blood Centre', dist:'3.2 km', icon:'🩸', status:'B+, AB+ Available' }
+  ],
+  doctor: [
+    { name:'Dr. Rafiqul Islam — Cardiologist', dist:'0.5 km', icon:'👨‍⚕️', status:'Available Today' },
+    { name:'Dr. Shamima Akter — Internist', dist:'1.1 km', icon:'👩‍⚕️', status:'Available 3PM' },
+    { name:'Dr. Kamal Hossain — Pathologist', dist:'2.3 km', icon:'👨‍⚕️', status:'By Appointment' }
+  ]
+};
+
+function showNearby(type) {
+  const list = document.getElementById('nearby-list');
+  list.classList.remove('hidden');
+  const data = nearbyData[type];
+  list.innerHTML = `<div class="section-title" style="font-size:16px;margin-bottom:12px;">📍 Nearest ${type.charAt(0).toUpperCase()+type.slice(1)}s</div>` +
+    data.map(item => `
+      <div class="nearby-item">
+        <div class="ni-icon">${item.icon}</div>
+        <div><div class="ni-name">${item.name}</div><div class="ni-dist">📍 ${item.dist} · ${item.status}</div></div>
+        <button class="btn btn-primary btn-sm ni-btn" onclick="showToast('📞 Calling ${item.name}...')">📞 Call</button>
+      </div>`).join('');
+}
+function callAmbulance() {
+  showToast('🚑 Dispatching nearest ambulance... ETA: 8 mins');
+  setTimeout(() => showToast('✅ Ambulance confirmed! Driver: Rahim • +880 1700-123456'), 2500);
+}
+
+// ===== HEALTH HISTORY =====
+function addHealthHistory(type, detail, result) {
+  healthHistory.unshift({ type, detail, result, date: new Date().toLocaleDateString() });
+  renderHealthHistory();
+}
+function renderHealthHistory() {
+  const el = document.getElementById('health-history');
+  if (healthHistory.length === 0) {
+    el.innerHTML = '<div style="text-align:center;padding:20px;color:var(--gray);font-size:14px;">No health history yet.</div>';
+    return;
+  }
+  el.innerHTML = healthHistory.slice(0,5).map(h => `
+    <div class="timeline-item2">
+      <div class="t2-dot" style="background:${h.type.includes('Kit')?'var(--teal)':'var(--navy)'}"></div>
+      <div><div class="t2-title">${h.type}: ${h.result}</div><div class="t2-date">${h.detail} · ${h.date}</div></div>
+    </div>`).join('');
+}
+
+// ===== NOTIFICATIONS PANEL =====
+function showPanel(type) {
+  if (type === 'notifications') {
+    showToast('🔔 3 new notifications: IoT kit update, health tip, appointment reminder');
+    document.getElementById('notif-count').textContent = '0';
+    document.getElementById('notif-count').classList.add('hidden');
+  }
+}
+
+// ===== CHATBOT (AI-powered via Anthropic API) =====
+function toggleChat() {
+  chatOpen = !chatOpen;
+  const w = document.getElementById('chat-window');
+  const fab = document.getElementById('chat-fab');
+  w.classList.toggle('hidden', !chatOpen);
+  fab.innerHTML = chatOpen ? '✕<span class="chat-badge">AI</span>' : '🤖<span class="chat-badge">AI</span>';
+}
+
+async function sendChatMsg(text) {
+  const msgs = document.getElementById('chat-messages');
+  msgs.innerHTML += `<div class="msg msg-user"><div class="msg-bubble">${text}</div><div class="msg-time">Just now</div></div>`;
+  const typingEl = document.createElement('div');
+  typingEl.id = 'typing-ind';
+  typingEl.className = 'msg msg-bot';
+  typingEl.innerHTML = '<div class="msg-bubble" style="background:var(--white);"><div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>';
+  msgs.appendChild(typingEl);
+  msgs.scrollTop = msgs.scrollHeight;
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: `You are RoxBot, the AI health assistant for Bio-Roxion, a health technology platform in Bangladesh. You specialize in:
+- Blood test interpretation (CBC, sugar, lipid panel, etc.)
+- Urine test analysis (UA, kidney function, UTI markers)
+- Saliva biomarker tests (cortisol, amylase)
+- Disease symptoms and guidance
+- Medicine and treatment information (general guidance, not prescriptions)
+- Hospital, doctor, and emergency guidance
+
+Always be helpful, clear, and professional. Give concise practical answers. Use emojis to make responses friendly. For serious conditions, always recommend seeing a doctor. Never diagnose definitively — provide guidance and suggest professional consultation. Keep responses under 200 words. Format with line breaks for readability.`,
+        messages: [{ role: 'user', content: text }]
+      })
+    });
+    const data = await response.json();
+    document.getElementById('typing-ind')?.remove();
+    const reply = data.content?.map(b => b.text||'').join('') || "I'm having trouble connecting. Please try again.";
+    const formatted = reply.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\*(.*?)\*/g, '<em>$1</em>');
+    msgs.innerHTML += `<div class="msg msg-bot"><div class="msg-bubble">${formatted}</div><div class="msg-time">Just now</div></div>`;
+  } catch(e) {
+    document.getElementById('typing-ind')?.remove();
+    // Fallback response
+    const fallbacks = {
+      'blood sugar': '🩸 High blood sugar (>100 mg/dL fasting) may indicate pre-diabetes or diabetes. Symptoms include frequent urination, excessive thirst, and fatigue. A fasting glucose test + HbA1c test confirms diagnosis. Consult a doctor if consistently elevated.',
+      'anemia': '🩸 Anemia symptoms include fatigue, pale skin, shortness of breath, and dizziness. It\'s caused by low hemoglobin. Tests: CBC, Iron Studies, B12/Folate levels. Treatment varies — iron supplements, dietary changes, or treating underlying causes.',
+      'urine': '💧 Urine color reveals health clues: pale yellow = healthy, dark yellow = dehydrated, orange = liver issues, red/pink = blood present, cloudy = possible infection. Always consult a doctor for persistent abnormal color.',
+      'kidney': '🫘 For healthy kidneys: drink 8+ glasses of water daily, reduce sodium & processed food, avoid excessive NSAIDs, maintain healthy blood pressure, and get regular kidney function tests (creatinine, eGFR, urine albumin).'
+    };
+    const lower = text.toLowerCase();
+    let reply = '🤖 I can help with health questions about blood, urine, saliva tests, symptoms, and general health guidance. Could you rephrase your question? For emergencies, please contact 999 immediately.';
+    for (const [k,v] of Object.entries(fallbacks)) { if(lower.includes(k)) { reply=v; break; } }
+    const formatted = reply.replace(/\n/g,'<br>');
+    msgs.innerHTML += `<div class="msg msg-bot"><div class="msg-bubble">${formatted}</div><div class="msg-time">Just now</div></div>`;
+  }
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function sendChatFromInput() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  sendChatMsg(text);
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+  const existing = document.querySelector('.toast');
+  if(existing) existing.remove();
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = msg;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 3200);
+}
+
+// Init
+setTimeout(() => showToast('🧬 Welcome to Bio-Roxion — AI-powered health detection!'), 900);
+</script>
+</body>
+</html>
